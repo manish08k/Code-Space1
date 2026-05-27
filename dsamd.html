@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeSpace Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/rust/rust.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/go/go.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/comment/comment.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/anyword-hint.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldgutter.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/brace-fold.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/indent-fold.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldgutter.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/one-dark.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/monokai.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--sur:#161b22;--sur2:#1c2128;--sur3:#21262d;
+  --bdr:#30363d;--bdr2:#444c56;
+  --acc:#58a6ff;--acc2:#79c0ff;
+  --tx:#e6edf3;--tx2:#8b949e;--tx3:#484f58;
+  --gr:#56d364;--rd:#f85149;--yw:#d29922;--mv:#bc8cff;--or:#ffa657;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font-family:'Inter',sans-serif}
+
+/* TOPBAR */
+#top{height:50px;background:var(--sur);border-bottom:1px solid var(--bdr);display:flex;align-items:center;padding:0 14px;gap:10px;flex-shrink:0;z-index:100}
+.logo{font-weight:700;font-size:16px;color:var(--tx);letter-spacing:-.02em;white-space:nowrap;user-select:none;display:flex;align-items:center;gap:8px;margin-right:4px}
+.logo-icon{width:26px;height:26px;background:linear-gradient(135deg,var(--acc),var(--mv));border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.logo b{color:var(--acc)}
+.lbar{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.lbar::-webkit-scrollbar{display:none}
+.lb{padding:4px 12px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--tx2);cursor:pointer;font-size:12px;font-family:'Inter',sans-serif;font-weight:500;white-space:nowrap;transition:all .12s;display:flex;align-items:center;gap:5px;flex-shrink:0}
+.lb:hover{background:var(--sur2);color:var(--tx);border-color:var(--bdr)}
+.lb.active{background:var(--sur3);color:var(--tx);border-color:var(--bdr2)}
+.lb .ldot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.top-r{display:flex;gap:6px;align-items:center}
+
+/* NODE STATUS */
+#ns{display:flex;gap:4px;align-items:center;background:var(--sur2);padding:4px 8px;border-radius:6px;border:1px solid var(--bdr)}
+.ndot{width:6px;height:6px;border-radius:50%;background:var(--tx3)}
+.ndot.ok{background:var(--gr)}
+.ndot.err{background:var(--rd)}
+.ndot.busy{background:var(--yw);animation:blink .7s ease-in-out infinite}
+#ns-label{font-size:10px;color:var(--tx3);font-family:'JetBrains Mono',monospace;margin-left:2px;min-width:90px}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+.t-btn{background:var(--sur2);border:1px solid var(--bdr);color:var(--tx2);cursor:pointer;padding:5px 10px;border-radius:6px;font-size:12px;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:5px;transition:all .12s;white-space:nowrap}
+.t-btn:hover{background:var(--sur3);border-color:var(--bdr2);color:var(--tx)}
+#rbtn{background:#238636;border:1px solid #2ea043;color:#fff;font-weight:600;font-size:13px;padding:6px 18px;border-radius:6px;cursor:pointer;display:flex;align-items:center;gap:7px;font-family:'Inter',sans-serif;transition:all .12s;white-space:nowrap}
+#rbtn:hover:not(:disabled){background:#2ea043}
+#rbtn:active{transform:scale(.98)}
+#rbtn.busy{background:#b91c1c;border-color:#ef4444;cursor:not-allowed}
+#rbtn:disabled{opacity:.55;cursor:not-allowed}
+
+/* SETTINGS */
+#sp{position:fixed;top:56px;right:14px;background:var(--sur);border:1px solid var(--bdr2);border-radius:10px;padding:14px 16px;z-index:300;width:225px;box-shadow:0 8px 32px rgba(0,0,0,.6);display:none}
+#sp.on{display:block}
+.sp-h{font-size:10px;font-weight:700;color:var(--tx3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
+.sr{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:12px;color:var(--tx2)}
+.sr label{font-weight:500}
+.sr select{background:var(--sur3);border:1px solid var(--bdr);color:var(--tx);border-radius:5px;padding:3px 7px;font-size:11px;font-family:'Inter',sans-serif;cursor:pointer;outline:none}
+
+/* LAYOUT */
+#lay{display:flex;height:calc(100vh - 72px);overflow:hidden}
+
+/* EDITOR PANEL */
+#ep{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+#eh{height:34px;background:var(--sur2);border-bottom:1px solid var(--bdr);display:flex;align-items:center;padding:0 12px;gap:8px;flex-shrink:0}
+.ftab{display:flex;align-items:center;gap:5px;padding:3px 10px;border-radius:5px;background:var(--sur3);border:1px solid var(--bdr);font-size:11.5px;font-family:'JetBrains Mono',monospace;color:var(--tx2)}
+.fdot{width:5px;height:5px;border-radius:50%;background:var(--acc)}
+#est{margin-left:auto;font-size:11px;color:var(--tx3);font-family:'JetBrains Mono',monospace;display:flex;gap:10px}
+#ew{flex:1;overflow:hidden;position:relative}
+
+/* CODEMIRROR */
+.CodeMirror{height:100%!important;font-family:'JetBrains Mono',monospace!important;font-size:13.5px!important;line-height:1.7!important;background:var(--bg)!important;color:var(--tx)!important}
+.CodeMirror-scroll{padding-bottom:100px}
+.CodeMirror-gutters{background:var(--sur)!important;border-right:1px solid var(--bdr)!important}
+.CodeMirror-linenumber{color:var(--tx3)!important;padding:0 10px 0 6px!important}
+.CodeMirror-cursor{border-left:2px solid var(--acc)!important}
+.CodeMirror-selected{background:rgba(88,166,255,.15)!important}
+.CodeMirror-activeline-background{background:rgba(255,255,255,.02)!important}
+.CodeMirror-matchingbracket{color:var(--or)!important;font-weight:700;background:rgba(255,166,87,.12)!important}
+.CodeMirror-foldgutter-open,.CodeMirror-foldgutter-folded{color:var(--tx3);cursor:pointer;padding:0 3px}
+.CodeMirror-hints{background:var(--sur2)!important;border:1px solid var(--bdr2)!important;border-radius:8px!important;box-shadow:0 8px 24px rgba(0,0,0,.5)!important;padding:4px 0!important}
+.CodeMirror-hint{color:var(--tx)!important;padding:5px 12px!important;font-family:'JetBrains Mono',monospace;font-size:12px}
+.CodeMirror-hint-active{background:rgba(88,166,255,.2)!important;color:var(--acc2)!important}
+
+/* RESIZE */
+#dv{width:4px;background:var(--bdr);cursor:col-resize;flex-shrink:0;transition:background .12s}
+#dv:hover,#dv.drag{background:var(--acc)}
+
+/* OUTPUT PANEL */
+#op{width:44%;min-width:280px;display:flex;flex-direction:column;background:var(--sur);border-left:1px solid var(--bdr);overflow:hidden}
+#oh{height:34px;background:var(--sur2);border-bottom:1px solid var(--bdr);display:flex;align-items:center;padding:0 10px;gap:3px;flex-shrink:0}
+.otab{padding:3px 12px;border-radius:5px;font-size:12px;cursor:pointer;color:var(--tx2);transition:all .12s;font-weight:500;border:1px solid transparent}
+.otab.active{background:var(--sur3);color:var(--tx);border-color:var(--bdr)}
+.otab:hover:not(.active){color:var(--tx)}
+#clrbtn{margin-left:auto;background:none;border:none;color:var(--tx3);cursor:pointer;font-size:11px;padding:3px 7px;border-radius:4px;font-family:'Inter',sans-serif;transition:all .12s}
+#clrbtn:hover{color:var(--rd);background:rgba(248,81,73,.1)}
+
+/* PROGRESS BAR */
+#pbar{height:2px;background:var(--bdr);overflow:hidden;flex-shrink:0;transition:opacity .3s;opacity:0}
+#pbar.on{opacity:1}
+#pbar-i{height:100%;width:0%;background:linear-gradient(90deg,var(--acc),var(--gr));transition:width .35s ease;border-radius:1px}
+
+/* OUTPUT BODY */
+#ob{flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+#oc{flex:1;overflow-y:auto;padding:10px 14px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.75;min-height:0}
+#oc::-webkit-scrollbar{width:4px}
+#oc::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:3px}
+
+.ol{word-break:break-word;white-space:pre-wrap;display:block;min-height:1.75em}
+.o-out{color:var(--tx)}
+.o-err{color:var(--rd)}
+.o-inf{color:var(--acc);font-size:12px}
+.o-ok{color:var(--gr);font-size:12px}
+.o-sys{color:var(--tx3);font-size:11.5px;font-style:italic}
+.o-time{color:var(--mv);font-size:11px;margin-left:8px}
+.o-warn{color:var(--yw)}
+.o-div{color:var(--tx3);user-select:none;font-size:11px}
+.o-head{color:var(--acc2);font-size:11.5px;letter-spacing:.04em}
+
+/* WELCOME */
+#wlc{padding:6px 0 10px;line-height:1.9;color:var(--tx3);font-size:12.5px}
+#wlc .wt{color:var(--tx);font-weight:600;font-size:14px;display:block;margin-bottom:8px;font-family:'Inter',sans-serif}
+#wlc code{color:var(--acc2);font-family:'JetBrains Mono',monospace;font-size:12px;background:rgba(88,166,255,.08);padding:1px 5px;border-radius:3px;border:1px solid rgba(88,166,255,.12)}
+#wlc ul{margin:6px 0 0 14px;list-style:none}
+#wlc li::before{content:'› ';color:var(--acc)}
+
+/* STDIN */
+#siw{border-top:1px solid var(--bdr);background:var(--sur2);flex-shrink:0}
+#sit{padding:6px 12px;display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;color:var(--tx3);font-weight:600;letter-spacing:.06em;text-transform:uppercase;user-select:none;transition:color .12s}
+#sit:hover{color:var(--tx)}
+#sit svg{transition:transform .2s;flex-shrink:0}
+#sit.open svg{transform:rotate(90deg)}
+#sib{display:none;padding:0 10px 8px}
+#sib.on{display:block}
+#si{width:100%;background:var(--bg);border:1px solid var(--bdr);color:var(--tx);font-family:'JetBrains Mono',monospace;font-size:12.5px;padding:7px 10px;border-radius:6px;resize:vertical;min-height:60px;max-height:140px;outline:none;transition:border-color .12s;line-height:1.6}
+#si:focus{border-color:var(--acc)}
+#si::placeholder{color:var(--tx3)}
+
+/* STATUS BAR */
+#sb{height:22px;background:var(--sur);border-top:1px solid var(--bdr);display:flex;align-items:center;padding:0 14px;gap:12px;font-size:11px;font-family:'JetBrains Mono',monospace;flex-shrink:0}
+#sb .v{color:var(--acc);font-weight:600}
+#sb .m{color:var(--tx3)}
+#rsts{margin-left:auto;display:flex;align-items:center;gap:5px;color:var(--tx2)}
+.spin{width:9px;height:9px;border:1.5px solid var(--tx3);border-top-color:var(--acc);border-radius:50%;animation:sp .6s linear infinite;display:none;flex-shrink:0}
+.spin.on{display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* TOAST */
+#toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(12px);background:var(--sur3);border:1px solid var(--bdr2);color:var(--tx);font-size:12px;font-family:'Inter',sans-serif;padding:7px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:all .22s;z-index:999;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.ok{border-color:var(--gr);color:var(--gr)}
+#toast.err{border-color:var(--rd);color:var(--rd)}
+#toast.warn{border-color:var(--yw);color:var(--yw)}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:4px}
+</style>
+</head>
+<body>
+
+<div id="top">
+  <div class="logo"><div class="logo-icon">⚡</div>Code<b>Space</b></div>
+  <div class="lbar" id="lbar"></div>
+  <div id="ns">
+    <div class="ndot" id="nd0" title="Judge0 CE"></div>
+    <div class="ndot" id="nd1" title="Piston"></div>
+    <div class="ndot ok" id="nd2" title="JS Local"></div>
+    <span id="ns-label">checking…</span>
+  </div>
+  <div class="top-r">
+    <button class="t-btn" onclick="toggleSP()">⚙ Settings</button>
+    <button class="t-btn" onclick="copyCode()">⎘ Copy</button>
+    <button id="rbtn" onclick="runCode()">
+      <svg id="ricon" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      <span id="rlbl">Run</span>
+      <span style="font-size:10px;opacity:.6;font-weight:400">Ctrl+↵</span>
+    </button>
+  </div>
+</div>
+
+<div id="sp">
+  <div class="sp-h">Preferences</div>
+  <div class="sr"><label>Theme</label>
+    <select onchange="doTheme(this.value)">
+      <option value="one-dark" selected>One Dark</option>
+      <option value="dracula">Dracula</option>
+      <option value="monokai">Monokai</option>
+      <option value="default">Light</option>
+    </select>
+  </div>
+  <div class="sr"><label>Font Size</label>
+    <select onchange="doFont(this.value)">
+      <option value="12">12px</option>
+      <option value="13" selected>13px</option>
+      <option value="14">14px</option>
+      <option value="15">15px</option>
+      <option value="16">16px</option>
+    </select>
+  </div>
+  <div class="sr"><label>Tab Width</label>
+    <select onchange="doTab(this.value)">
+      <option value="2" selected>2 spaces</option>
+      <option value="4">4 spaces</option>
+    </select>
+  </div>
+  <div class="sr"><label>Word Wrap</label>
+    <select onchange="doWrap(this.value)">
+      <option value="off">Off</option>
+      <option value="on">On</option>
+    </select>
+  </div>
+</div>
+
+<div id="lay">
+  <div id="ep">
+    <div id="eh">
+      <div class="ftab"><div class="fdot"></div><span id="fn">main.py</span></div>
+      <div id="est">
+        <span id="sc">Ln 1, Col 1</span>
+        <span id="sl">0 lines</span>
+        <span id="ss">0 B</span>
+      </div>
+    </div>
+    <div id="ew"><textarea id="cm"></textarea></div>
+  </div>
+
+  <div id="dv"></div>
+
+  <div id="op">
+    <div id="oh">
+      <div class="otab active" onclick="swTab('out',this)">Output</div>
+      <div class="otab" onclick="swTab('in',this)">stdin</div>
+      <button id="clrbtn" onclick="clrOut()">✕ Clear</button>
+    </div>
+    <div id="pbar"><div id="pbar-i"></div></div>
+    <div id="ob">
+      <div id="oc">
+        <div id="wlc">
+          <span class="wt">⚡ CodeSpace Pro</span>
+          <code>Ctrl+Enter</code> to run · Handles DP, Trees, Graphs, all algorithms<br><br>
+          <ul>
+            <li>Python · JavaScript · C++ · C · Java · Rust · Go</li>
+            <li>3-node load balancer with automatic failover</li>
+            <li>15s time limit · 512MB memory for heavy code</li>
+            <li>Add program input in the <code>stdin</code> tab</li>
+          </ul>
+        </div>
+      </div>
+      <div id="siw">
+        <div id="sit" onclick="toggleSI(this)">
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          Standard Input (stdin)
+        </div>
+        <div id="sib"><textarea id="si" placeholder="Type input here, one value per line..."></textarea></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="sb">
+  <span>⎇ main</span>
+  <span class="m">│</span><span class="v" id="sbl">Python 3</span>
+  <span class="m">│</span><span id="sbth" style="color:var(--tx2)">One Dark</span>
+  <span class="m">│</span><span style="color:var(--tx2)">UTF-8</span>
+  <div id="rsts"><div class="spin" id="spin"></div><span id="sbst">Ready</span></div>
+</div>
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════════
+//  EXECUTION STRATEGY
+//  1. Judge0 CE  — base64 encoded, wait=true (INSTANT, no polling)
+//  2. Piston API — fallback if Judge0 fails
+//  3. Local JS   — JavaScript always runs in-browser (zero latency)
+// ═══════════════════════════════════════════════════════════════════════════════
+
+// Judge0 CE verified language IDs
+const J0_LANGS = { python:71, javascript:63, cpp:54, c:50, java:62, rust:73, go:60 };
+
+// Piston language map
+const PISTON_LANGS = {
+  python:     { language:'python',     version:'3.10.0' },
+  javascript: { language:'javascript', version:'18.15.0' },
+  cpp:        { language:'c++',        version:'10.2.0' },
+  c:          { language:'c',          version:'10.2.0' },
+  java:       { language:'java',       version:'15.0.2' },
+  rust:       { language:'rust',       version:'1.50.0' },
+  go:         { language:'go',         version:'1.16.2' },
+};
+
+// Node health state
+const nodeHealth = [null, null, true]; // null=unknown, true=ok, false=fail
+function setNd(i, st) {
+  nodeHealth[i] = st === 'ok';
+  const el = document.getElementById('nd'+i);
+  if (el) el.className = 'ndot ' + (st==='ok'?'ok':st==='err'?'err':st==='busy'?'busy':'');
+}
+function setNsLabel(txt) {
+  const el = document.getElementById('ns-label');
+  if (el) el.textContent = txt;
+}
+
+// Quick health check (non-blocking, best-effort)
+async function healthCheck() {
+  // Check Judge0
+  try {
+    const r = await Promise.race([
+      fetch('https://ce.judge0.com/languages', {method:'GET'}),
+      new Promise((_,rej) => setTimeout(()=>rej(new Error('timeout')),5000))
+    ]);
+    setNd(0, r.ok ? 'ok' : 'err');
+  } catch { setNd(0, 'err'); }
+
+  // Check Piston
+  try {
+    const r = await Promise.race([
+      fetch('https://emkc.org/api/v2/piston/runtimes'),
+      new Promise((_,rej) => setTimeout(()=>rej(new Error('timeout')),5000))
+    ]);
+    setNd(1, r.ok ? 'ok' : 'err');
+  } catch { setNd(1, 'err'); }
+
+  // Update label
+  const ok = nodeHealth.filter(Boolean).length;
+  setNsLabel(`${ok}/3 nodes ok`);
+}
+setTimeout(healthCheck, 800);
+
+// ─── BASE64 helpers ───────────────────────────────────────────────────────────
+function b64enc(str) {
+  // UTF-8 safe base64 encode
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin);
+}
+function b64dec(str) {
+  if (!str) return '';
+  try {
+    const bin = atob(str);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  } catch { return str; }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+//  LANGUAGES
+// ═══════════════════════════════════════════════════════════════════════════════
+const LANGS = [
+  { id:'python', label:'Python', dot:'#3572a5', file:'main.py', mode:'python', code:
+`# Python 3 — DP, Trees, Graphs ready
+from functools import lru_cache
+
+# Fibonacci (memoized DP)
+@lru_cache(maxsize=None)
+def fib(n):
+    if n < 2: return n
+    return fib(n-1) + fib(n-2)
+
+print("Fib(10):", fib(10))
+
+# Binary Tree inorder traversal
+class Node:
+    def __init__(self, val):
+        self.val, self.left, self.right = val, None, None
+
+def inorder(root):
+    return [] if not root else inorder(root.left) + [root.val] + inorder(root.right)
+
+root = Node(5)
+root.left, root.right = Node(3), Node(8)
+root.left.left, root.left.right = Node(1), Node(4)
+print("BST inorder:", inorder(root))
+
+# LCS (DP)
+def lcs(a, b):
+    m, n = len(a), len(b)
+    dp = [[0]*(n+1) for _ in range(m+1)]
+    for i in range(1,m+1):
+        for j in range(1,n+1):
+            dp[i][j] = dp[i-1][j-1]+1 if a[i-1]==b[j-1] else max(dp[i-1][j],dp[i][j-1])
+    return dp[m][n]
+
+print("LCS:", lcs("ABCBDAB","BDCAB"))
+print("Done ✓")
+`},
+  { id:'javascript', label:'JavaScript', dot:'#f7df1e', file:'main.js', mode:'javascript', code:
+`// JavaScript — Node.js
+// Fibonacci (memoized)
+const memo = new Map();
+function fib(n) {
+  if (n < 2) return n;
+  if (memo.has(n)) return memo.get(n);
+  const v = fib(n-1) + fib(n-2);
+  memo.set(n,v); return v;
+}
+console.log("Fib(10):", fib(10));
+
+// BST inorder
+class BST {
+  constructor(v) { this.v=v; this.l=this.r=null; }
+}
+function inorder(n, res=[]) {
+  if (!n) return res;
+  inorder(n.l, res); res.push(n.v); inorder(n.r, res);
+  return res;
+}
+const root = new BST(5);
+root.l=new BST(3); root.r=new BST(8);
+root.l.l=new BST(1); root.l.r=new BST(4);
+console.log("BST inorder:", inorder(root));
+
+// LCS (DP)
+function lcs(a,b) {
+  const dp = Array.from({length:a.length+1},()=>Array(b.length+1).fill(0));
+  for(let i=1;i<=a.length;i++)
+    for(let j=1;j<=b.length;j++)
+      dp[i][j] = a[i-1]===b[j-1] ? dp[i-1][j-1]+1 : Math.max(dp[i-1][j],dp[i][j-1]);
+  return dp[a.length][b.length];
+}
+console.log("LCS:", lcs("ABCBDAB","BDCAB"));
+console.log("Done ✓");
+`},
+  { id:'cpp', label:'C++', dot:'#f34b7d', file:'main.cpp', mode:'text/x-c++src', code:
+`#include <bits/stdc++.h>
+using namespace std;
+
+// Fibonacci DP
+map<int,long long> memo;
+long long fib(int n) {
+    if (n<2) return n;
+    if (memo.count(n)) return memo[n];
+    return memo[n] = fib(n-1)+fib(n-2);
+}
+
+// BST
+struct Node { int v; Node *l,*r; Node(int x):v(x),l(nullptr),r(nullptr){} };
+void inorder(Node* n, vector<int>& res) {
+    if (!n) return;
+    inorder(n->l,res); res.push_back(n->v); inorder(n->r,res);
+}
+
+// LCS
+int lcs(string a, string b) {
+    int m=a.size(), n=b.size();
+    vector<vector<int>> dp(m+1,vector<int>(n+1,0));
+    for(int i=1;i<=m;i++)
+        for(int j=1;j<=n;j++)
+            dp[i][j]=a[i-1]==b[j-1]?dp[i-1][j-1]+1:max(dp[i-1][j],dp[i][j-1]);
+    return dp[m][n];
+}
+
+int main(){
+    ios_base::sync_with_stdio(false); cin.tie(NULL);
+    cout << "Fib(10): " << fib(10) << "\\n";
+    Node* root=new Node(5);
+    root->l=new Node(3); root->r=new Node(8);
+    root->l->l=new Node(1); root->l->r=new Node(4);
+    vector<int> res; inorder(root,res);
+    cout << "BST inorder: ";
+    for(int x:res) cout<<x<<" "; cout<<"\\n";
+    cout << "LCS: " << lcs("ABCBDAB","BDCAB") << "\\n";
+    cout << "Done ✓\\n";
+    return 0;
+}
+`},
+  { id:'c', label:'C', dot:'#6e7681', file:'main.c', mode:'text/x-csrc', code:
+`#include <stdio.h>
+#include <string.h>
+#define N 100
+
+long long fib[20];
+void fibDP() {
+    fib[0]=0; fib[1]=1;
+    for(int i=2;i<15;i++) fib[i]=fib[i-1]+fib[i-2];
+}
+
+int lcs(char* a, char* b) {
+    int m=strlen(a), n=strlen(b);
+    int dp[N][N]={};
+    for(int i=1;i<=m;i++)
+        for(int j=1;j<=n;j++)
+            dp[i][j]=a[i-1]==b[j-1]?dp[i-1][j-1]+1:(dp[i-1][j]>dp[i][j-1]?dp[i-1][j]:dp[i][j-1]);
+    return dp[m][n];
+}
+
+int main(){
+    fibDP();
+    printf("Fib(10): %lld\\n", fib[10]);
+    char a[]="ABCBDAB", b[]="BDCAB";
+    printf("LCS: %d\\n", lcs(a,b));
+    printf("Done ✓\\n");
+    return 0;
+}
+`},
+  { id:'java', label:'Java', dot:'#b07219', file:'Main.java', mode:'text/x-java', code:
+`import java.util.*;
+
+public class Main {
+    static Map<Integer,Long> memo = new HashMap<>();
+    static long fib(int n) {
+        if (n<2) return n;
+        if (memo.containsKey(n)) return memo.get(n);
+        long v = fib(n-1)+fib(n-2);
+        memo.put(n,v); return v;
+    }
+
+    static class Node { int v; Node l,r; Node(int x){v=x;} }
+    static List<Integer> inorder(Node n) {
+        if(n==null) return new ArrayList<>();
+        List<Integer> r=inorder(n.l); r.add(n.v); r.addAll(inorder(n.r)); return r;
+    }
+
+    static int lcs(String a, String b) {
+        int m=a.length(),n=b.length();
+        int[][] dp=new int[m+1][n+1];
+        for(int i=1;i<=m;i++)
+            for(int j=1;j<=n;j++)
+                dp[i][j]=a.charAt(i-1)==b.charAt(j-1)?dp[i-1][j-1]+1:Math.max(dp[i-1][j],dp[i][j-1]);
+        return dp[m][n];
+    }
+
+    public static void main(String[] args) {
+        System.out.println("Fib(10): "+fib(10));
+        Node root=new Node(5);
+        root.l=new Node(3); root.r=new Node(8);
+        root.l.l=new Node(1); root.l.r=new Node(4);
+        System.out.println("BST inorder: "+inorder(root));
+        System.out.println("LCS: "+lcs("ABCBDAB","BDCAB"));
+        System.out.println("Done ✓");
+    }
+}
+`},
+  { id:'rust', label:'Rust', dot:'#dea584', file:'main.rs', mode:'rust', code:
+`use std::collections::HashMap;
+
+fn fib(n: u64, memo: &mut HashMap<u64,u64>) -> u64 {
+    if n < 2 { return n; }
+    if let Some(&v) = memo.get(&n) { return v; }
+    let v = fib(n-1,memo) + fib(n-2,memo);
+    memo.insert(n,v); v
+}
+
+fn lcs(a: &str, b: &str) -> usize {
+    let (a,b): (Vec<char>,Vec<char>) = (a.chars().collect(),b.chars().collect());
+    let (m,n) = (a.len(),b.len());
+    let mut dp = vec![vec![0usize;n+1];m+1];
+    for i in 1..=m { for j in 1..=n {
+        dp[i][j] = if a[i-1]==b[j-1] { dp[i-1][j-1]+1 } else { dp[i-1][j].max(dp[i][j-1]) };
+    }}
+    dp[m][n]
+}
+
+fn main() {
+    let mut memo = HashMap::new();
+    println!("Fib(10): {}", fib(10,&mut memo));
+    println!("LCS: {}", lcs("ABCBDAB","BDCAB"));
+    println!("Done ✓");
+}
+`},
+  { id:'go', label:'Go', dot:'#00add8', file:'main.go', mode:'go', code:
+`package main
+import "fmt"
+
+func fib(n int, memo map[int]int) int {
+    if n < 2 { return n }
+    if v, ok := memo[n]; ok { return v }
+    v := fib(n-1,memo) + fib(n-2,memo)
+    memo[n] = v; return v
+}
+
+func lcs(a, b string) int {
+    m, n := len(a), len(b)
+    dp := make([][]int, m+1)
+    for i := range dp { dp[i] = make([]int, n+1) }
+    for i:=1;i<=m;i++ { for j:=1;j<=n;j++ {
+        if a[i-1]==b[j-1] { dp[i][j]=dp[i-1][j-1]+1
+        } else if dp[i-1][j]>dp[i][j-1] { dp[i][j]=dp[i-1][j]
+        } else { dp[i][j]=dp[i][j-1] }
+    }}
+    return dp[m][n]
+}
+
+func main() {
+    memo := map[int]int{}
+    fmt.Println("Fib(10):", fib(10, memo))
+    fmt.Println("LCS:", lcs("ABCBDAB","BDCAB"))
+    fmt.Println("Done ✓")
+}
+`},
+];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let cur = LANGS[0], cm, busy = false;
+const saved = {};
+LANGS.forEach(l => saved[l.id] = l.code);
+
+// ─── LANG BAR ─────────────────────────────────────────────────────────────────
+(function(){
+  const bar = document.getElementById('lbar');
+  LANGS.forEach(l => {
+    const b = document.createElement('button');
+    b.className = 'lb' + (l.id===cur.id?' active':'');
+    b.id = 'lb-'+l.id;
+    b.innerHTML = `<span class="ldot" style="background:${l.dot}"></span>${l.label}`;
+    b.onclick = () => switchLang(l.id);
+    bar.appendChild(b);
+  });
+})();
+
+// ─── CODEMIRROR ───────────────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  cm = CodeMirror.fromTextArea(document.getElementById('cm'), {
+    mode:cur.mode, theme:'one-dark', lineNumbers:true,
+    autoCloseBrackets:true, matchBrackets:true, styleActiveLine:true,
+    indentUnit:2, tabSize:2, indentWithTabs:false,
+    foldGutter:true, gutters:['CodeMirror-linenumbers','CodeMirror-foldgutter'],
+    lineWrapping:false,
+    extraKeys:{
+      'Tab':        c=>c.execCommand('indentMore'),
+      'Shift-Tab':  c=>c.execCommand('indentLess'),
+      'Ctrl-Enter': ()=>runCode(),
+      'Cmd-Enter':  ()=>runCode(),
+      'Ctrl-/':     c=>c.execCommand('toggleComment'),
+      'Ctrl-Space': c=>CodeMirror.showHint(c,CodeMirror.hint.anyword,{completeSingle:false}),
+      'Ctrl-S':     ()=>toast('Saved ✓','ok'),
+      'Ctrl-D':     c=>{const ln=c.getLine(c.getCursor().line);const pos={line:c.getCursor().line,ch:ln.length};c.replaceRange('\n'+ln,pos)},
+    }
+  });
+  cm.setValue(cur.code);
+  cm.on('change',()=>{ saved[cur.id]=cm.getValue(); updStats();
+    if(!cm.state.completionActive){const t=cm.getTokenAt(cm.getCursor());
+      if(t.string.length>2&&t.type&&t.type!=='comment'&&t.type!=='string')
+        CodeMirror.showHint(cm,CodeMirror.hint.anyword,{completeSingle:false});}
+  });
+  cm.on('cursorActivity',updStats);
+  updStats(); cm.focus();
+});
+
+function updStats(){
+  if(!cm)return;
+  const c=cm.getCursor(),v=cm.getValue();
+  document.getElementById('sc').textContent=`Ln ${c.line+1}, Col ${c.ch+1}`;
+  document.getElementById('sl').textContent=`${cm.lineCount()} lines`;
+  const b=new Blob([v]).size;
+  document.getElementById('ss').textContent=b<1024?`${b} B`:`${(b/1024).toFixed(1)} KB`;
+}
+
+function switchLang(id){
+  if(cm) saved[cur.id]=cm.getValue();
+  cur=LANGS.find(l=>l.id===id);
+  if(cm){cm.setValue(saved[cur.id]||cur.code);cm.setOption('mode',cur.mode);cm.focus();}
+  document.getElementById('fn').textContent=cur.file;
+  document.getElementById('sbl').textContent=cur.label;
+  document.querySelectorAll('.lb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('lb-'+id).classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+//  RUN CODE
+// ═══════════════════════════════════════════════════════════════════════════════
+async function runCode(){
+  if(busy) return;
+  busy=true;
+
+  const code  = cm.getValue();
+  const stdin = document.getElementById('si').value;
+
+  // UI
+  document.getElementById('rbtn').classList.add('busy');
+  document.getElementById('rbtn').disabled=true;
+  document.getElementById('rlbl').textContent='Running';
+  document.getElementById('ricon').innerHTML='<rect x="6" y="6" width="12" height="12"/>';
+  document.getElementById('spin').classList.add('on');
+  setProgress(5); setSbSt('Executing…','');
+  clrOut();
+  const w=document.getElementById('wlc'); if(w) w.remove();
+
+  const t0=performance.now();
+
+  // stdin check
+  if(detectsInput(code) && !stdin.trim()){
+    addLine(`<span class="o-warn">⚠  Code uses input(). Add values in the <b>stdin</b> tab then run again.</span>`);
+    resetUI(); return;
+  }
+
+  // JS → always local (no API needed)
+  if(cur.id==='javascript'){
+    setNd(2,'busy'); setNsLabel('JS local');
+    setProgress(50);
+    runJSLocal(code,stdin,t0);
+    setNd(2,'ok'); resetUI(); return;
+  }
+
+  // Try Judge0 CE first (base64, wait=true = instant result)
+  setNd(0,'busy'); setNsLabel('Judge0 CE…');
+  setProgress(20);
+
+  try {
+    await runJudge0(code, stdin, t0);
+    setNd(0,'ok'); setNsLabel('Judge0 CE ✓');
+  } catch(e0) {
+    setNd(0,'err');
+
+    // Fallback: Piston API
+    setNd(1,'busy'); setNsLabel('Piston…');
+    addLine(`<span class="o-sys">⟳ Trying Piston API…</span>`);
+    setProgress(40);
+
+    try {
+      await runPiston(code, stdin, t0);
+      setNd(1,'ok'); setNsLabel('Piston ✓');
+    } catch(e1) {
+      setNd(1,'err'); setNsLabel('All failed');
+      addLine(`<span class="o-div">──────────────────────────────────</span>`);
+      addLine(`<span class="o-err">✗ All execution nodes failed.</span>`);
+      addLine(`<span class="o-sys">Judge0: ${esc(e0.message)}</span>`);
+      addLine(`<span class="o-sys">Piston: ${esc(e1.message)}</span>`);
+      addLine(`<span class="o-sys">Ensure you have internet access and try again.</span>`);
+      setSbSt('Error','rd');
+    }
+  }
+
+  resetUI();
+}
+
+// ─── Judge0 CE execution (base64 + wait=true = single call, no polling) ───────
+async function runJudge0(code, stdin, t0){
+  const langId = J0_LANGS[cur.id];
+  const body = {
+    language_id: langId,
+    source_code: b64enc(code),
+    stdin:        b64enc(stdin||''),
+    cpu_time_limit:  15,
+    wall_time_limit: 20,
+    memory_limit:    512000,
+  };
+
+  setProgress(30);
+  const res = await tFetch('https://ce.judge0.com/submissions?base64_encoded=true&wait=true', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(body)
+  }, 25000);
+
+  if(!res.ok) throw new Error(`Judge0 HTTP ${res.status}`);
+  const d = await res.json();
+  setProgress(95);
+
+  const elapsed = ((performance.now()-t0)/1000).toFixed(2);
+  renderResult({
+    stdout:         b64dec(d.stdout),
+    stderr:         b64dec(d.stderr),
+    compile_output: b64dec(d.compile_output),
+    status:         d.status,
+    memory:         d.memory,
+  }, elapsed);
+}
+
+// ─── Piston fallback ──────────────────────────────────────────────────────────
+async function runPiston(code, stdin, t0){
+  const pl = PISTON_LANGS[cur.id];
+  setProgress(50);
+
+  const res = await tFetch('https://emkc.org/api/v2/piston/execute', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      language: pl.language, version: pl.version,
+      files:[{name:cur.file, content:code}],
+      stdin: stdin||'',
+      compile_timeout:15000, run_timeout:15000,
+    })
+  }, 25000);
+
+  if(!res.ok) throw new Error(`Piston HTTP ${res.status}`);
+  const d = await res.json();
+  setProgress(95);
+
+  const elapsed = ((performance.now()-t0)/1000).toFixed(2);
+  const run = d.run||{};
+  const comp = d.compile||{};
+
+  if(comp.stderr && comp.code!==0){
+    addLine(`<span class="o-head">── COMPILE ERROR ──</span>`);
+    comp.stderr.trim().split('\n').forEach(l=>addLine(`<span class="o-err">${esc(l)}</span>`));
+    addLine(`<span class="o-div">──────────────────────────────────</span>`);
+    addLine(`<span class="o-err">✗ Compilation failed<span class="o-time">⏱ ${elapsed}s</span></span>`);
+    setSbSt('Compile Error','rd'); return;
+  }
+
+  if(run.stdout) run.stdout.trimEnd().split('\n').forEach(l=>addLine(`<span class="o-out">${esc(l)}</span>`));
+  if(run.stderr&&run.stderr.trim()){
+    addLine(`<span class="o-head">── STDERR ──</span>`);
+    run.stderr.trim().split('\n').forEach(l=>addLine(`<span class="o-err">${esc(l)}</span>`));
+  }
+  if(!run.stdout&&(!run.stderr||!run.stderr.trim())) addLine(`<span class="o-sys">(no output)</span>`);
+
+  addLine(`<span class="o-div">──────────────────────────────────</span>`);
+  if(run.code===0){
+    addLine(`<span class="o-ok">✓ Finished<span class="o-time">⏱ ${elapsed}s</span></span>`);
+    setSbSt(`Done ${elapsed}s`,'gr'); toast(`✓ Done in ${elapsed}s`,'ok');
+  } else {
+    addLine(`<span class="o-err">✗ Exit code ${run.code}<span class="o-time">⏱ ${elapsed}s</span></span>`);
+    setSbSt(`Exit ${run.code}`,'rd');
+  }
+}
+
+// ─── Render Judge0 result ─────────────────────────────────────────────────────
+function renderResult(d, elapsed){
+  const sid = d.status?.id??3;
+  const sdesc = d.status?.description??'';
+
+  if(d.compile_output&&d.compile_output.trim()){
+    addLine(`<span class="o-head">── COMPILE ERROR ──</span>`);
+    d.compile_output.trim().split('\n').forEach(l=>addLine(`<span class="o-err">${esc(l)}</span>`));
+    addLine(`<span class="o-div">──────────────────────────────────</span>`);
+    addLine(`<span class="o-err">✗ Compilation failed<span class="o-time">⏱ ${elapsed}s</span></span>`);
+    setSbSt('Compile Error','rd'); return;
+  }
+
+  if(d.stdout) d.stdout.trimEnd().split('\n').forEach(l=>addLine(`<span class="o-out">${esc(l)}</span>`));
+  if(d.stderr&&d.stderr.trim()){
+    addLine(`<span class="o-head">── STDERR ──</span>`);
+    d.stderr.trim().split('\n').forEach(l=>addLine(`<span class="o-err">${esc(l)}</span>`));
+  }
+  if(!d.stdout&&(!d.stderr||!d.stderr.trim())) addLine(`<span class="o-sys">(no output)</span>`);
+
+  addLine(`<span class="o-div">──────────────────────────────────</span>`);
+  const mem = d.memory?` · 💾 ${(d.memory/1024).toFixed(1)}MB`:'';
+  const meta = `<span class="o-time">⏱ ${elapsed}s${mem}</span>`;
+
+  if(sid===3){
+    addLine(`<span class="o-ok">✓ Finished ${meta}</span>`);
+    setSbSt(`Done ${elapsed}s`,'gr'); toast(`✓ Done in ${elapsed}s`,'ok');
+  } else if(sid===5){
+    addLine(`<span class="o-warn">⏱ Time Limit Exceeded ${meta}</span>`);
+    setSbSt('TLE','yw');
+  } else if(sid>=6&&sid<=12){
+    addLine(`<span class="o-err">✗ ${sdesc} ${meta}</span>`);
+    setSbSt(sdesc,'rd');
+  } else {
+    addLine(`<span class="o-warn">${sdesc} ${meta}</span>`);
+  }
+}
+
+// ─── Local JS execution ───────────────────────────────────────────────────────
+function runJSLocal(code,stdin,t0){
+  const lines=stdin?stdin.split('\n'):[];
+  const logs=[];
+  const _l=console.log,_e=console.error,_w=console.warn;
+  console.log  =(...a)=>logs.push({t:'out',m:a.map(x=>typeof x==='object'?JSON.stringify(x,null,2):String(x)).join(' ')});
+  console.error=(...a)=>logs.push({t:'err',m:a.map(String).join(' ')});
+  console.warn =(...a)=>logs.push({t:'warn',m:a.map(String).join(' ')});
+  const req=mod=>{
+    if(mod==='fs') return{readFileSync:()=>lines.join('\n')};
+    if(mod==='readline') return{createInterface:()=>({on:(e,cb)=>{if(e==='line')lines.forEach(cb);if(e==='close')setTimeout(cb,0);return{on:(e,c)=>{if(e==='close')setTimeout(c,0);return{}}}}})};
+    if(mod==='path'||mod==='os') return {};
+    throw new Error(`require('${mod}') not available in browser`);
+  };
+  try { new Function('require','console',code)(req,console); }
+  catch(e){ logs.push({t:'err',m:e.stack||e.message}); }
+  console.log=_l; console.error=_e; console.warn=_w;
+  const elapsed=((performance.now()-t0)/1000).toFixed(2);
+  if(!logs.length) addLine(`<span class="o-sys">(no output)</span>`);
+  logs.forEach(({t,m})=>{
+    if(t==='out') addLine(`<span class="o-out">${esc(m)}</span>`);
+    else if(t==='err') addLine(`<span class="o-err">${esc(m)}</span>`);
+    else addLine(`<span class="o-warn">${esc(m)}</span>`);
+  });
+  addLine(`<span class="o-div">──────────────────────────────────</span>`);
+  addLine(`<span class="o-ok">✓ Finished<span class="o-time">⏱ ${elapsed}s</span></span>`);
+  setSbSt(`Done ${elapsed}s`,'gr'); toast(`✓ Done in ${elapsed}s`,'ok');
+}
+
+// ─── HELPERS ──────────────────────────────────────────────────────────────────
+function tFetch(url,opts,ms){
+  const ctrl=new AbortController();
+  const id=setTimeout(()=>ctrl.abort(),ms);
+  return fetch(url,{...opts,signal:ctrl.signal}).finally(()=>clearTimeout(id));
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+function detectsInput(code){
+  return(
+    (cur.id==='python'&&/\binput\s*\(/.test(code))||
+    (cur.id==='c'&&/\bscanf\b|\bfgets\b|\bgetchar\b/.test(code))||
+    (cur.id==='cpp'&&/\bcin\s*>>|\bgetline\s*\(/.test(code))||
+    (cur.id==='java'&&/Scanner|nextLine|nextInt|nextDouble/.test(code))||
+    (cur.id==='rust'&&/stdin|read_line/.test(code))||
+    (cur.id==='go'&&/\bScan\b|ReadString|bufio/.test(code))
+  );
+}
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function addLine(html){
+  const oc=document.getElementById('oc');
+  const d=document.createElement('div');
+  d.className='ol'; d.innerHTML=html;
+  oc.appendChild(d); oc.scrollTop=oc.scrollHeight;
+}
+function clrOut(){ document.getElementById('oc').innerHTML=''; }
+
+function setSbSt(msg,col){
+  const el=document.getElementById('sbst');
+  el.textContent=msg;
+  el.style.color=col==='gr'?'var(--gr)':col==='rd'?'var(--rd)':col==='yw'?'var(--yw)':'var(--tx2)';
+  if(col==='gr') setTimeout(()=>{el.textContent='Ready';el.style.color='var(--tx2)';},6000);
+}
+
+function setProgress(pct){
+  const bar=document.getElementById('pbar');
+  const inner=document.getElementById('pbar-i');
+  if(pct>0&&pct<100){ bar.classList.add('on'); inner.style.width=pct+'%'; }
+  else if(pct>=100){ inner.style.width='100%'; setTimeout(()=>{bar.classList.remove('on');inner.style.width='0%';},350); }
+  else{ bar.classList.remove('on'); inner.style.width='0%'; }
+}
+
+function resetUI(){
+  document.getElementById('rbtn').classList.remove('busy');
+  document.getElementById('rbtn').disabled=false;
+  document.getElementById('rlbl').textContent='Run';
+  document.getElementById('ricon').innerHTML='<polygon points="5 3 19 12 5 21 5 3"/>';
+  document.getElementById('spin').classList.remove('on');
+  setProgress(100);
+  busy=false;
+}
+
+let toastT;
+function toast(msg,cls){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.className='show '+(cls||'');
+  clearTimeout(toastT); toastT=setTimeout(()=>el.className='',2500);
+}
+function copyCode(){ navigator.clipboard.writeText(cm.getValue()).then(()=>toast('Code copied!','ok')); }
+
+function swTab(tab,el){
+  document.querySelectorAll('.otab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  if(tab==='in'){ document.getElementById('oc').style.display='none'; document.getElementById('sib').classList.add('on'); document.getElementById('sit').classList.add('open'); document.getElementById('siw').style.borderTop='none'; }
+  else{ document.getElementById('oc').style.display=''; document.getElementById('siw').style.borderTop=''; }
+}
+function toggleSI(el){ el.classList.toggle('open'); document.getElementById('sib').classList.toggle('on'); }
+
+function toggleSP(){ document.getElementById('sp').classList.toggle('on'); }
+document.addEventListener('click',e=>{ if(!document.getElementById('sp').contains(e.target)&&!e.target.closest('[onclick="toggleSP()"]')) document.getElementById('sp').classList.remove('on'); });
+function doTheme(v){ if(cm)cm.setOption('theme',v); document.getElementById('sbth').textContent=v==='default'?'Light':v.charAt(0).toUpperCase()+v.slice(1); }
+function doFont(v){ const el=document.querySelector('.CodeMirror');if(el)el.style.fontSize=v+'px'; }
+function doTab(v){ if(cm){cm.setOption('tabSize',+v);cm.setOption('indentUnit',+v);} }
+function doWrap(v){ if(cm)cm.setOption('lineWrapping',v==='on'); }
+
+// Resize divider
+let resz=false;
+document.getElementById('dv').addEventListener('mousedown',()=>{ resz=true; document.getElementById('dv').classList.add('drag'); document.addEventListener('mousemove',onResz); document.addEventListener('mouseup',offResz); });
+function onResz(e){ if(!resz)return; const r=document.getElementById('lay').getBoundingClientRect(); const w=Math.max(260,Math.min(r.width*.68,r.right-e.clientX)); document.getElementById('op').style.width=w+'px'; if(cm)cm.refresh(); }
+function offResz(){ resz=false; document.getElementById('dv').classList.remove('drag'); document.removeEventListener('mousemove',onResz); document.removeEventListener('mouseup',offResz); }
+
+function setNsLabel(t){ document.getElementById('ns-label').textContent=t; }
+</script>
+</body>
+</html>
